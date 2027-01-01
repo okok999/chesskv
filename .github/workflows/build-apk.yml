@@ -19,30 +19,28 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           lfs: true
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Setup Java 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
 
       - name: Setup Android SDK & Accept Licenses
-        uses: android-actions/setup-android@v3
-
-      - name: Accept all Android SDK licenses
-        run: |
-          SDKMGR="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
-          yes | "$SDKMGR" --licenses > /dev/null || true
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: 'true'
+          log-accepted-android-sdk-licenses: 'false'
 
       - name: Install npm dependencies
         run: npm ci
@@ -69,17 +67,18 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk Stockfish-19-Full-NNUE-Chess.apk
           ls -lh Stockfish-19-Full-NNUE-Chess.apk
 
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload APK Artifact (Direct .apk file)
+        uses: actions/upload-artifact@v7
         with:
-          name: Stockfish-19-Full-NNUE-Chess-APK
+          name: Stockfish-19-Full-NNUE-Chess.apk
           path: Stockfish-19-Full-NNUE-Chess.apk
+          archive: false
           if-no-files-found: error
           retention-days: 30
 
       - name: Attach APK to GitHub Release (on v* tag)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: Stockfish-19-Full-NNUE-Chess.apk
           generate_release_notes: true
